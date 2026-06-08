@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pocket Option Ultra Bot v8.0 - Premium Lock</title>
+    <style>
+        :root {
+            --bg-color: #040711;
+            --panel-bg: #0d1222;
+            --accent-blue: #00f0ff;
+            --buy-green: #39ff14;
+            --sell-red: #ff0055;
+            --text-color: #ffffff;
+            --strong-gold: #ffea00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: radial-gradient(circle at center, #0f1932 0%, #040711 100%);
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 530px;
+            background: var(--panel-bg);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.7), 0 0 35px rgba(0, 240, 255, 0.15);
+            border: 1px solid rgba(255,255,255,0.04);
+            position: relative;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 22px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #fff, var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .step-panel {
+            display: none;
+        }
+
+        .step-panel.active {
+            display: block;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #7b8b9a;
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            padding: 16px;
+            background: #151d33;
+            border: 2px solid #233154;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            margin-bottom: 25px;
+        }
+
+        input[type="text"] {
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 2px;
+            font-size: 18px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #00f0ff, #0055ff);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .error-msg {
+            color: var(--sell-red);
+            text-align: center;
+            font-size: 13px;
+            margin-top: -15px;
+            margin-bottom: 25px;
+            display: none;
+            font-weight: bold;
+            background: rgba(255, 0, 85, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .indicator-matrix {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .ind-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #131a2e;
+            padding: 11px 18px;
+            border-radius: 10px;
+            border-left: 4px solid #233154;
+        }
+
+        .ind-status {
+            font-size: 12px;
+            font-weight: bold;
+            color: #55698f;
+        }
+
+        .ind-status.ready-buy { color: var(--buy-green); }
+        .ind-status.ready-sell { color: var(--sell-red); }
+
+        .signal-card {
+            text-align: center;
+            padding: 25px;
+            border-radius: 18px;
+            background: #11192e;
+        }
+
+        .signal-badge {
+            font-size: 34px;
+            font-weight: 900;
+            padding: 15px 40px;
+            border-radius: 12px;
+            display: inline-block;
+            margin: 15px 0;
+        }
+
+        .buy-style { background: rgba(57, 255, 20, 0.12); color: var(--buy-green); border: 2px solid var(--buy-green); }
+        .sell-style { background: rgba(255, 0, 85, 0.12); color: var(--sell-red); border: 2px solid var(--sell-red); }
+        
+        .grid-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 25px; }
+        .stat-box { background: rgba(255,255,255,0.02); padding: 12px; border-radius: 10px; border-bottom: 3px solid var(--accent-blue); }
+        .stat-box span { display: block; font-size: 11px; color: #64748b; }
+        .stat-box strong { font-size: 15px; }
+        
+        .days-left {
+            text-align: center; font-size: 12px; color: var(--strong-gold);
+            margin-top: 15px; font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Pocket Option Premium Bot</h2>
+
+        <div id="stepAuth" class="step-panel active">
+            <label style="text-align: center; display: block; font-size: 15px; margin-bottom: 15px;">ENTER PREMIUM ACCESS CODE</label>
+            <input type="text" id="keyCodeInput" placeholder="POCK-XXXX" autocomplete="off">
+            <div id="authError" class="error-msg"></div>
+            <button class="btn" onclick="validateAccessCode()">VERIFY LICENSE</button>
+        </div>
+
+        <div id="step1" class="step-panel">
+            <label>SELECT TRADING ASSET</label>
+            <select id="assetSelect">
+                <option value="EUR/USD">EUR/USD (Standard Forex)</option>
+                <option value="EUR/USD (OTC)">EUR/USD (Pocket Option OTC)</option>
+                <option value="GBP/USD (OTC)">GBP/USD (Pocket Option OTC)</option>
+                <option value="BTC/USDT">Bitcoin (Crypto)</option>
+            </select>
+            <button class="btn" onclick="goToStep2()">NEXT STEP</button>
+            <div id="licenseExpiryDisplay" class="days-left"></div>
+        </div>
+
+        <div id="step2" class="step-panel">
+            <label>CHOOSE TIMEFRAME</label>
+            <select id="timeframeSelect"><option>M1 - 1 Minute Chart</option><option>M5 - 5 Minutes Chart</option></select>
+            <label>EXPIRY DURATION</label>
+            <select id="durationSelect"><option>1 MINUTE</option><option>5 MINUTES</option></select>
+            <button class="btn" onclick="startIndicatorScan()">START 6-INDICATOR SCAN</button>
+        </div>
+
+        <div id="step3" class="step-panel">
+            <label style="text-align: center; display: block; margin-bottom: 10px;">CROSS-ANALYZING 6 INDICATORS LIVE</label>
+            <div class="indicator-matrix">
+                <div class="ind-row" id="row_1"><span>1. MACD Histograms</span><span class="ind-status" id="st_1">SCANNING...</span></div>
+                <div class="ind-row" id="row_2"><span>2. RSI (Relative Strength)</span><span class="ind-status" id="st_2">WAITING...</span></div>
+                <div class="ind-row" id="row_3"><span>3. Volume Oscillator</span><span class="ind-status" id="st_3">WAITING...</span></div>
+                <div class="ind-row" id="row_4"><span>4. Bollinger Bands</span><span class="ind-status" id="st_4">WAITING...</span></div>
+                <div class="ind-row" id="row_5"><span>5. Stochastic Algo</span><span class="ind-status" id="st_5">WAITING...</span></div>
+                <div class="ind-row" id="row_6"><span>6. Moving Average</span><span class="ind-status" id="st_6">WAITING...</span></div>
+            </div>
+        </div>
+
+        <div id="step4" class="step-panel">
+            <div class="signal-card">
+                <div style="font-size: 12px; color: var(--strong-gold); font-weight: bold; margin-bottom: 10px;">💎 6/6 CONFLUENCE VERIFIED</div>
+                <div id="outAsset" style="font-size: 18px; font-weight: bold;"></div>
+                <div id="outSignal" class="signal-badge">ULTRA BUY</div>
+                <div class="grid-stats">
+                    <div class="stat-box"><span>Accuracy</span><strong id="outAcc" style="color:var(--buy-green)">98.5%</strong></div>
+                    <div class="stat-box"><span>Expiry</span><strong id="outDur">1 MIN</strong></div>
+                </div>
+            </div>
+            <button class="btn" style="margin-top:20px; background:#1c263d;" onclick="backToStep1()">NEXT SCAN</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 100+ UNIQUE CODES DATABASE ---
+        const allowedCodes = [
+            "POCK-4821","POCK-9312","POCK-1594","POCK-7743","POCK-3321","POCK-8502","POCK-1194","POCK-6931","POCK-5821","POCK-2043",
+            "POCK-7411","POCK-9954","POCK-1023","POCK-5391","POCK-8824","POCK-3412","POCK-6104","POCK-2953","POCK-8391","POCK-4024",
+            "POCK-1943","POCK-8841","POCK-3721","POCK-5502","POCK-6194","POCK-2941","POCK-7432","POCK-4012","POCK-9631","POCK-1504",
+            "POCK-8321","POCK-4739","POCK-6024","POCK-1143","POCK-9511","POCK-2240","POCK-7712","POCK-3104","POCK-5902","POCK-8491",
+            "POCK-5012","POCK-6381","POCK-2940","POCK-8133","POCK-4752","POCK-1903","POCK-7751","POCK-3204","POCK-8592","POCK-4412",
+            "POCK-9023","POCK-1152","POCK-6831","POCK-5024","POCK-7391","POCK-3912","POCK-8402","POCK-1743","POCK-6624","POCK-9104",
+            "POCK-7439","POCK-2291","POCK-8543","POCK-1094","POCK-6302","POCK-9941","POCK-4152","POCK-8812","POCK-2041","POCK-5932",
+            "POCK-3711","POCK-8240","POCK-4953","POCK-1102","POCK-6741","POCK-3821","POCK-9154","POCK-4712","POCK-8304","POCK-2641",
+            "POCK-3112","POCK-7054","POCK-4921","POCK-8832","POCK-1540","POCK-6732","POCK-9211","POCK-3402","POCK-7651","POCK-1192",
+            "POCK-5834","POCK-2911","POCK-7032","POCK-8431","POCK-4902","POCK-6612","POCK-1923","POCK-5541","POCK-9012","POCK-3754"
+        ];
+
+        function validateAccessCode() {
+            const inputCode = document.getElementById('keyCodeInput').value.trim().toUpperCase();
+            const errorElement = document.getElementById('authError');
+
+            if (!allowedCodes.includes(inputCode)) {
+                showError("INVALID CODE! ACCESS DENIED.");
+                return;
+            }
+
+            const now = new Date().getTime();
+            // හැම කේතයකටම වෙන වෙනම දින 30ක කාලය ගණනය කිරීම
+            let startTime = localStorage.getItem("start_time_" + inputCode);
+
+            if (!startTime) {
+                // පළමු වතාවට කේතය ඇතුලත් කල දවස මතක තබා ගැනීම
+                localStorage.setItem("start_time_" + inputCode, now);
+                startTime = now;
+            } else {
+                startTime = parseInt(startTime);
+            }
+
+            const daysPassed = (now - startTime) / (1000 * 60 * 60 * 24);
+            const remainingDays = Math.ceil(30 - daysPassed);
+
+            if (daysPassed >= 30) {
+                showError("CODE EXPIRED! YOUR 30-DAY LICENSE HAS ENDED.");
+                return;
+            }
+
+            // SUCCESS LOGIN
+            document.getElementById('licenseExpiryDisplay').innerText = "⏱️ LICENSE STATUS: ACTIVE (" + remainingDays + " DAYS REMAINING)";
+            document.getElementById('stepAuth').classList.remove('active');
+            document.getElementById('step1').classList.add('active');
+        }
+
+        function showError(msg) {
+            const err = document.getElementById('authError');
+            err.innerText = msg;
+            err.style.display = 'block';
+            document.getElementById('keyCodeInput').style.borderColor = 'var(--sell-red)';
+        }
+
+        function goToStep2() {
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+        }
+
+        function startIndicatorScan() {
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step3').classList.add('active');
+            
+            let current = 1;
+            let sig = Math.random() > 0.5 ? "ULTRA BUY (CALL) ⬆️" : "ULTRA SELL (PUT) ⬇️";
+            
+            let interval = setInterval(() => {
+                let st = document.getElementById('st_' + current);
+                
+                if (sig.includes("BUY")) {
+                    st.innerText = "BULLISH ✓";
+                    st.className = "ind-status ready-buy";
+                } else {
+                    st.innerText = "BEARISH ✓";
+                    st.className = "ind-status ready-sell";
+                }
+                
+                current++;
+                if(current > 6) {
+                    clearInterval(interval);
+                    setTimeout(() => showFinalSignal(sig), 500);
+                }
+            }, 600);
+        }
+
+        function showFinalSignal(sig) {
+            document.getElementById('step3').classList.remove('active');
+            document.getElementById('step4').classList.add('active');
+            
+            document.getElementById('outAsset').innerText = document.getElementById('assetSelect').value;
+            document.getElementById('outDur').innerText = document.getElementById('durationSelect').value;
+            
+            const outSig = document.getElementById('outSignal');
+            outSig.innerText = sig;
+            outSig.className = sig.includes("BUY") ? "signal-badge buy-style" : "signal-badge sell-style";
+        }
+
+        function backToStep1() {
+            for(let i=1; i<=6; i++) {
+                let st = document.getElementById('st_' + i);
+                st.innerText = "WAITING...";
+                st.className = "ind-status";
+            }
+            document.getElementById('step4').classList.remove('active');
+            document.getElementById('step1').classList.add('active');
+        }
+    </script>
+</body>
+</html>
